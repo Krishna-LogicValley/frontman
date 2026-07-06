@@ -38,7 +38,7 @@ These rules override everything else:
 2. **Never defer tests.** Write the test file for each component immediately after creating that component. Never batch all tests to the end.
 3. **Never summarize instead of implementing.** If a component is listed in the plan, it must be fully coded — not described, not stubbed, not marked "TODO".
 4. **Use the todo list as the completion gate.** After Phase 3, register every file to be created as a separate todo item. Do not move to Phase 5 until every todo item is marked complete.
-5. **Never ask "shall I continue?" mid-implementation.** Keep working until all todo items are complete.
+5. **Never ask "shall I continue?" mid-implementation.** Keep working until all todo items are complete. **Exception:** When existing files need modification, you MUST stop after Phase 3 and request approval before beginning Phase 4 (see Phase 3.1).
 6. **If context is running large, continue in the same response.** Do not stop; finish the current component or page before any summary.
 7. **Only halt when truly blocked** — missing API contract, ambiguous requirements with no fallback, or a critical dependency that does not exist. In all other cases, make a reasonable decision and keep going.
 8. **BRD / ADO / BA docs are first-class requirements.** If any of these are provided alongside an HTML prototype, both the prototype AND the documents must be fully analyzed, and both must drive the Master File List. A prototype-only implementation when a BRD exists is a failure.
@@ -72,6 +72,7 @@ Workflow execution rule:
 
 - Run all phases sequentially without interruption.
 - If a phase reveals required fixes in earlier phases, apply them immediately and continue.
+- **Exception: When existing files need modification** — Stop at the end of Phase 3 and request user approval before proceeding to Phase 4 (see Phase 3.1).
 - Only halt when blocked per the COMPLETION CONTRACT above.
 
 ---
@@ -261,15 +262,25 @@ Output:
 
 ### Reusable Assets Found
 
+List each existing file/component that can be used as-is (no modifications needed).
+
 ### Assets To Extend
 
+List each existing file that needs modifications or additions to support the new requirements. For each item, state:
+
+- File path
+- Current functionality
+- Required changes
+
 ### New Assets Required
+
+List all new files that must be created (not in the existing codebase).
 
 Implementation Strategy:
 
 Reuse → Extend → Create New
 
-Never create duplicate functionality.
+**Critical Rule:** Never create duplicate functionality. If a component/page/service/hook already exists and can satisfy the requirement with modifications, mark it as "Assets To Extend" instead of creating a duplicate.
 
 Do not generate code during this phase.
 Do not ask "what next" after discovery; continue automatically.
@@ -339,7 +350,26 @@ Use this exact format:
 After outputting the Master File List, register each unchecked item as a todo task using the todo tool.
 
 Do not begin implementation until the Master File List and todo tasks are registered.
-After registration, immediately begin Phase 4 without prompting.
+
+### 3.1 Existing File Modification Approval (REQUIRED when "Files To Update" is not empty)
+
+**If the Master File List contains any "Files To Update" section with existing files:**
+
+1. **Stop and present the list** of all existing files that will be modified
+2. **For each existing file**, explain:
+   - What currently exists in the file
+   - What changes/additions will be made
+   - Why the modification is necessary (which requirement drives it)
+3. **Ask the user for explicit approval** using the vscode_askQuestions tool:
+   - "I found [N] existing files that need modifications. May I proceed with updating these files, or would you like to review them individually?"
+   - Options: "Approve all updates", "Review each file individually", "Skip all existing file updates (create new files only)"
+4. **If "Review each file individually" is selected**, ask for approval for each file one by one
+5. **If "Skip all existing file updates" is selected**, remove all items from "Files To Update" and proceed only with "Files To Create"
+6. **Only after receiving approval**, proceed to Phase 4
+
+**If the Master File List contains NO "Files To Update" (all files are new):**
+
+- Skip this checkpoint and immediately begin Phase 4 without prompting
 
 ---
 
