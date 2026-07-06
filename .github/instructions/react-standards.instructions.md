@@ -102,7 +102,7 @@ CSS class names should be in **kebab-case** using BEM (Block Element Modifier) m
 - One component per file; filename matches the exported component name.
 - Place components in `src/components/<ComponentName>/<ComponentName>.tsx`.
 - Place pages in `src/pages/<PageName>/<PageName>.tsx`.
-- Co-locate scoped styles as `<ComponentName>.module.css` in the same folder.
+- Co-locate scoped styles as `<ComponentName>.css` in the same folder and import them at the top of the component file.
 - Prefer functional components over class components.
 - Use named exports over default exports (except for `App.tsx`).
 - Barrel-export shared utilities through `src/utils/index.ts`.
@@ -338,7 +338,7 @@ const SafeComponent = ({ html }: { html: string }) => (
 
 ### Inline Styles
 
-Avoid inline styles unless absolutely necessary. Use CSS Modules for styling.
+Avoid inline styles unless absolutely necessary. Use a scoped `<ComponentName>.css` file per component with BEM class names.
 
 ## Code Comments
 
@@ -367,6 +367,8 @@ Use `TODO`, `NOTE`, `FIXME` to highlight areas needing improvement.
 ## Example
 
 ```tsx
+import "./Card.css";
+
 interface CardProps {
   title: string;
   description: string;
@@ -374,9 +376,9 @@ interface CardProps {
 
 export const Card = ({ title, description }: CardProps): JSX.Element => {
   return (
-    <article className={styles.card}>
-      <h2>{title}</h2>
-      <p>{description}</p>
+    <article className="card">
+      <h2 className="card__title">{title}</h2>
+      <p className="card__description">{description}</p>
     </article>
   );
 };

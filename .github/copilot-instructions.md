@@ -65,7 +65,7 @@ Never create duplicate:
 - Follow feature-based architecture.
 - Use React Query for server state.
 - Use Zustand for client state.
-- Use CSS Modules unless project standards specify otherwise.
+- Use a scoped plain `.css` file per component (BEM naming) — do not use CSS Modules.
 
 For new project creation:
 

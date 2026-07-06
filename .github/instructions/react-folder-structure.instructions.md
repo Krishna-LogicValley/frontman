@@ -24,6 +24,8 @@ Minimum required directories under src:
 
 If a folder is intentionally not used yet, keep it as an empty directory with a .gitkeep file.
 
+**Every component and every page MUST be scaffolded with its own `.css` file** — never create a `.tsx` without the matching `.css`, even if the file starts empty. Import the CSS file at the top of the component/page file so styles are guaranteed to load.
+
 ## Top-Level Structure
 
 ```
@@ -57,17 +59,19 @@ project-root/
 
 ## Page File Convention
 
-Each page lives in its own named folder inside `src/pages/`, containing the page component and a constants file:
+Each page lives in its own named folder inside `src/pages/`, containing the page component, its scoped stylesheet, and a constants file:
 
 ```
 src/pages/
 └── Dashboard/
-    ├── DashboardPage.tsx    # Route-level page component
-    └── constants.ts         # Page-specific constants (routes, labels, config)
+    ├── DashboardPage.tsx    # Route-level page component (REQUIRED)
+    ├── DashboardPage.css    # Page-scoped stylesheet (REQUIRED)
+    └── constants.ts         # Page-specific constants (REQUIRED)
 ```
 
 - The folder name must match the page name in `PascalCase`.
 - The page component file must be named `<PageName>Page.tsx`.
+- The `<PageName>Page.css` file is **required** in every page folder and must be imported at the top of `<PageName>Page.tsx` (e.g. `import "./DashboardPage.css";`).
 - The `constants.ts` file is **required** in every page folder.
 
 ## Component File Convention
@@ -77,12 +81,18 @@ Each reusable component lives in its own folder:
 ```
 src/components/
 └── Button/
-    ├── Button.tsx
+    ├── Button.tsx           # Component implementation (REQUIRED)
+    ├── Button.css           # Component-scoped stylesheet (REQUIRED)
+    ├── Button.test.tsx      # Unit test file (REQUIRED)
+    ├── index.ts             # Barrel re-export (REQUIRED)
     ├── Button.types.ts      # Optional: TypeScript types for the component
-    ├── Button.css           # Component-scoped CSS file
-    ├── constants.ts         # Optional: Component-specific constants
-    └── index.ts             # Re-exports Button for clean imports
+    └── constants.ts         # Optional: Component-specific constants
 ```
+
+- `Button.tsx`, `Button.css`, `Button.test.tsx`, and `index.ts` are **required** in every component folder — never skip any of them.
+- `Button.css` must be imported at the top of `Button.tsx` (e.g. `import "./Button.css";`) even when it starts empty.
+- Class names inside `Button.css` must follow **kebab-case BEM** (`block__element--modifier`) as defined in `react-standards.instructions.md`.
+- Do **not** use CSS Modules (`.module.css`) or inline `style={{ ... }}` blocks — all styles belong in the scoped `.css` file.
 
 ## Naming Rules
 
@@ -101,7 +111,11 @@ src/components/
 
 - **Do not** place all components directly in `src/components/` — group by feature when the component is feature-specific.
 - **Do not** create a single monolithic `styles.css`; use a scoped `.css` file per component.
+- **Do not** use CSS Modules (`.module.css`) or inline `style={{ ... }}` blocks — always use a plain scoped `.css` file with BEM class names.
+- **Do not** ship a component or page without its `.css` file, even when there are no styles yet — create an empty `<Name>.css` and still import it.
 - **Do not** co-locate API/service logic inside components; move it to `src/services/`.
+- **Do** create a `<ComponentName>.css` for every component and a `<PageName>Page.css` for every page — no exceptions.
+- **Do** import the scoped stylesheet at the top of the component/page file (e.g. `import "./Button.css";`) so bundling picks it up.
 - **Do** create a barrel `index.ts` for every component and feature folder to keep imports clean.
 - **Do** barrel-export all shared utilities through `src/utils/index.ts`.
 - **Do** keep `src/pages/` components thin — they orchestrate features but contain minimal logic.

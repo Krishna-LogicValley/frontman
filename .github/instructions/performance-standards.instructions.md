@@ -615,7 +615,7 @@ npm prune
 
 ### Remove Unused CSS
 
-Use CSS Modules scoped to components to automatically eliminate unused styles.
+Use a scoped `.css` file per component so unused styles are trivial to detect and remove — never accumulate rules in a shared global stylesheet.
 
 ### Modern Image Formats
 
