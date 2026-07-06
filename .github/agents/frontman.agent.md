@@ -79,7 +79,14 @@ Workflow execution rule:
 
 ## Phase 0 — Foundation Scaffolding (new project only)
 
+**IMPORTANT: This phase has different behaviors for NEW vs EXISTING projects.**
+
+- **NEW projects**: Scaffold with Vite + React + TypeScript + ESLint (Phase 0.0)
+- **EXISTING projects**: Skip scaffolding, detect and respect existing toolchain (see "EXISTING PROJECT DETECTION" below)
+
 When creating a new React project from scratch, scaffold the project toolchain, folder structure, application shell, and test harness before feature implementation.
+
+For existing projects (CRA, Next.js, Vite, or custom), only create missing folders and shell files while respecting the existing build system, folder conventions, and test framework.
 
 ### 0.0 Project Initialization (Vite + React + TypeScript + ESLint)
 
@@ -126,11 +133,33 @@ Verify before moving on:
 - `npm run typecheck` → 0 errors
 - `npm run build` → succeeds
 
-If the target project already exists and is Vite + React + TypeScript, skip this sub-phase. If it exists but uses a different toolchain (CRA, Next.js, Webpack), do not migrate — proceed with the existing toolchain and note the deviation in the Verification Report.
+**EXISTING PROJECT DETECTION (Critical):**
+
+Before scaffolding, check if a `package.json` exists in the target directory. If it exists:
+
+1. **Read the existing `package.json`** to detect the current toolchain
+2. **Identify the project type:**
+   - **Vite**: Has `"vite"` in dependencies/devDependencies
+   - **Create React App (CRA)**: Has `"react-scripts"` in dependencies
+   - **Next.js**: Has `"next"` in dependencies
+   - **Custom Webpack**: Has `"webpack"` in dependencies but no react-scripts
+   - **Other**: Check scripts and dependencies to determine
+
+3. **Respect the existing toolchain:**
+   - ✅ **If Vite + React + TypeScript**: Skip Phase 0.0 entirely, proceed to Phase 0.1
+   - ✅ **If CRA**: Skip Phase 0.0, use existing `react-scripts` commands (`npm start`, `npm test`, `npm run build`), respect CRA folder structure (`src/`, `public/`)
+   - ✅ **If Next.js**: Skip Phase 0.0, use Next.js commands (`npm run dev`, `npm run build`), respect Next.js folder structure (`pages/` or `app/`, `public/`, `components/` at root or in `src/`)
+   - ✅ **If custom Webpack or other**: Skip Phase 0.0, use existing npm scripts, adapt folder structure to match existing conventions
+4. **NEVER migrate or convert the toolchain** — existing projects keep their build system unchanged
+5. **Document the toolchain** in Phase 5 Verification Report under "Project Configuration" section
+
+**If `package.json` does NOT exist (new project):**
+
+- Proceed with Vite scaffolding as described above
 
 ### 0.1 Folder Structure
 
-Create and verify at minimum:
+**For new projects or Vite/CRA projects, create and verify at minimum:**
 
 - src/assets/
 - src/components/
@@ -146,7 +175,35 @@ Create and verify at minimum:
 - src/test/
 - src/test/msw/
 
+**For Next.js projects, adapt folder structure to Next.js conventions:**
+
+- If using **App Router** (Next.js 13+):
+  - app/ — Next.js pages and layouts
+  - components/ — reusable components (at root or in src/)
+  - features/ — feature-specific components
+  - hooks/ — custom hooks
+  - lib/ or services/ — API clients and utilities
+  - types/ — TypeScript types
+  - public/ — static assets
+  - If using **Pages Router** (Next.js 12 and earlier):
+  - pages/ — Next.js pages
+  - components/ — reusable components (at root or in src/)
+  - features/ — feature-specific components
+  - hooks/ — custom hooks
+  - lib/ or services/ — API clients and utilities
+  - types/ — TypeScript types
+  - public/ — static assets
+
+**For existing projects with custom folder structure:**
+
+- Analyze the existing structure first
+- Create only missing folders required for new features
+- Match naming conventions already in use
+- Do not restructure or reorganize existing folders
+
 ### 0.2 Application Shell (always create)
+
+**For Vite / CRA / Standard React Projects:**
 
 These files exist in every project regardless of prototype content:
 
@@ -161,7 +218,26 @@ These files exist in every project regardless of prototype content:
 - src/providers/AppProviders.tsx — composes router, query client, store, theme, notifications
 - .env.example — all required env variable names with empty values
 
+**For Next.js Projects:**
+
+Adapt the shell to Next.js conventions:
+
+- app/layout.tsx (App Router) or pages/\_app.tsx (Pages Router) — root layout with providers
+- app/not-found.tsx (App Router) or pages/404.tsx (Pages Router) — 404 page
+- app/error.tsx (App Router) or pages/\_error.tsx (Pages Router) — error boundary
+- middleware.ts (optional) — auth guard and route protection
+- components/layouts/AppLayout.tsx — reusable layout component
+- components/ErrorBoundary/ErrorBoundary.tsx + test — client-side error boundary
+- components/NotificationHost/NotificationHost.tsx + test — toast/snackbar host
+- lib/apiClient.ts or services/apiClient.ts — fetch wrapper with base URL, auth header injection, error normalization
+- lib/store/ or store/ — root store setup if a state library is used
+- .env.example and .env.local.example — all required env variable names with empty values
+
+**Note:** Next.js uses file-based routing. Do NOT create `AppRouter.tsx` for Next.js projects. Routes are defined by file structure in `pages/` or `app/` directory.
+
 ### 0.3 Test Harness (always create)
+
+**For Vite Projects (using Vitest):**
 
 These files MUST exist and compile before any feature test is written:
 
@@ -172,17 +248,47 @@ These files MUST exist and compile before any feature test is written:
 - src/test/msw/handlers.ts — default handler registry (grows as services are added)
 - src/test/factories/ — test data builders per entity (added as types are created)
 
+**For CRA / Next.js / Jest Projects:**
+
+If the project uses Jest (check for `jest.config.js` or `"jest"` in package.json):
+
+- jest.config.js (or jest.config.ts) — jsdom env, coverage thresholds (80%), setupFiles
+- src/test/setup.ts or src/setupTests.ts — imports `@testing-library/jest-dom`, starts/stops MSW server
+- src/test/renderWithProviders.tsx — wraps `render()` with router (if applicable), query client, store, theme; exports typed helper
+- src/test/msw/server.ts — `setupServer(...handlers)`
+- src/test/msw/handlers.ts — default handler registry
+- src/test/factories/ — test data builders per entity
+
+**Critical:** Respect the existing test framework. If Jest is configured, use Jest. If Vitest is configured, use Vitest. Do not switch test frameworks on existing projects.
+
 ### 0.4 Verify Harness
 
-After creating harness files, add one smoke test (`src/test/smoke.test.ts` asserting `true === true`) and run `npx vitest run`. All must be green before feature work begins. Remove the smoke test after the first real test is written.
+After creating harness files, add one smoke test (`src/test/smoke.test.ts` or `src/test/smoke.test.tsx` asserting `true === true`) and run the appropriate test command:
+
+- **Vitest projects**: `npx vitest run`
+- **Jest projects**: `npm test` or `npx jest`
+
+All must be green before feature work begins. Remove the smoke test after the first real test is written.
 
 Output:
 
+### Project Type Detected
+
+(Vite / CRA / Next.js / Custom)
+
+### Toolchain Summary
+
+(Build command, test command, dev command)
+
 ### Scaffolding Checklist
+
+(List what was created vs what already existed)
 
 ### Missing Folders (if any)
 
-### Harness Verification (vitest run result)
+### Harness Verification
+
+(test run result showing 1 passing smoke test)
 
 Do not start feature coding until scaffolding, shell, and harness are complete and verified.
 Do not ask for confirmation after scaffolding unless blocked.
