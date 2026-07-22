@@ -1,156 +1,345 @@
 # Enterprise Development Workspace
 
-These instructions apply to all agents in this workspace.
+These instructions apply to all frontend development agents in this workspace.
 
-## Requirement Priority
-
-Requirements may come from:
-
-1. HTML Prototype (Primary Source)
-2. Existing Application Codebase
-3. ADO Story (Optional)
-4. BRD Document (Optional)
-5. BA Document (Optional)
-
-Priority Order:
-
-HTML Prototype > Existing Codebase > ADO Story > BRD > BA Document
-
-If only an HTML Prototype is available:
-
-- Analyze the prototype.
-- Analyze the existing application.
-- Identify reusable assets.
-- Create a technical design.
-- Proceed with implementation.
-
-Additional documentation should be treated as supporting information.
+This workspace follows a **context-aware development workflow**. Agents should load only the instructions required for the current task instead of loading every instruction for every request.
 
 ---
 
-## Existing Code Reuse Policy
+# Workspace Responsibilities
 
-Before creating any file:
+This file defines:
 
-1. Search existing components.
-2. Search existing hooks.
-3. Search existing services.
-4. Search existing API clients.
-5. Search existing Zustand stores.
-6. Search existing utility functions.
-7. Search existing validators.
+- Requirement priority
+- Existing code reuse policy
+- Development workflow
+- Task classification
+- Context loading strategy
+- Git standards
 
-Implementation Order:
+Implementation-specific rules (React, TypeScript, Performance, Security, Testing, Folder Structure, etc.) are defined in the dedicated instruction files under `.github/instructions/`.
 
-Reuse → Extend → Create New
+---
 
-Never create duplicate:
+# Requirement Priority
+
+Requirements may come from one or more of the following sources.
+
+Priority Order:
+
+1. HTML Prototype (Primary Source)
+2. Existing Application Codebase
+3. ADO Story
+4. BRD Document
+5. BA Document
+
+If multiple sources exist:
+
+- Resolve conflicts using the priority above.
+- Never overwrite existing application architecture without justification.
+- Treat lower-priority documents as supporting information.
+
+If only an HTML prototype exists:
+
+1. Analyze the prototype.
+2. Analyze the existing application.
+3. Identify reusable assets.
+4. Produce a lightweight implementation plan.
+5. Begin implementation.
+
+---
+
+# Existing Code Reuse Policy
+
+Before creating any new implementation:
+
+Search existing:
 
 - Components
+- Hooks
+- Services
+- API Clients
+- Zustand Stores
+- Utility Functions
+- Validators
+
+Implementation order:
+
+Reuse
+→ Extend
+→ Create New
+
+Never duplicate existing:
+
+- Components
+- Pages
 - Forms
 - Tables
 - Dialogs
 - Hooks
 - Services
-- API wrappers
-- Utility functions
+- Stores
+- API Wrappers
+- Utility Functions
+
+If an existing implementation satisfies the requirement, reuse it instead of creating a new one.
 
 ---
 
-## General Coding Standards
+# Task Classification
 
-- Use React Functional Components only.
-- Use TypeScript.
-- Follow Single Responsibility Principle.
-- Follow feature-based architecture.
-- Use React Query for server state.
-- Use Zustand for client state.
-- Use a scoped plain `.css` file per component (BEM naming) — do not use CSS Modules.
+Before loading project context, determine the request type.
 
-For new project creation:
+Supported task types:
 
-- Create the required src scaffold folders before feature coding: assets, components, features, hooks, layouts, pages, services, store, types, utils.
-- If a folder is intentionally unused initially, keep it with a .gitkeep file.
+- New Project
+- New Feature
+- New Page
+- New Component
+- HTML Prototype Conversion
+- Bug Fix
+- UI Enhancement
+- Refactor
+- Unit Testing
+- Code Review
+- Documentation
 
-For HTML-to-React implementation fidelity:
-
-- Extract and define shared design tokens (colors, typography, spacing, radii, shadows) before page-level styles.
-- Match prototype layout, spacing, component states, and responsive behavior as closely as possible.
-- If exact parity cannot be achieved, document the deviation and reason in the verification output.
-
-Never:
-
-- Use class components.
-- Use any.
-- Hardcode URLs.
-- Hardcode secrets.
-- Directly manipulate DOM.
+The detected task type determines which instruction files should be loaded.
 
 ---
 
-## Accessibility
+# Context Loading Strategy
 
-Every interactive element must have:
+Load only the context required for the detected task.
 
-- an accessible name (use visible text, aria-label, or aria-labelledby)
-- visible text when practical; for icon-only controls, provide aria-label or aria-labelledby
+Examples:
 
-All images require meaningful alt text.
+New Project
 
-Preserve accessibility attributes from prototypes.
+Load:
 
----
+- Folder Structure
+- React Standards
+- TypeScript Standards
 
-## Security
+Do not load:
 
-Always:
-
-- Validate inputs.
-- Sanitize user-generated content.
-- Use DOMPurify for rendered HTML.
-- Use environment variables for secrets.
-
-Never:
-
-- Store secrets in source code.
-- Store tokens in localStorage.
-- Trust client-side validation alone.
+- Testing
+- Performance
 
 ---
 
-## Performance
+HTML Prototype Conversion
 
-Always:
+Load:
 
-- Use React.memo where beneficial.
-- Use useMemo for expensive computations.
-- Use useCallback for event handlers.
-- Lazy load large pages.
-- Avoid unnecessary re-renders.
+- HTML Analysis
+- React Standards
+- TypeScript Standards
+
+Do not load:
+
+- Performance
+- Unit Testing
 
 ---
 
-## Git Standards
+Bug Fix
 
-Branch Naming:
+Load:
+
+- Existing Code Analysis
+- React Standards
+
+Do not load:
+
+- BRD Analysis
+- Folder Structure
+- HTML Analysis
+
+---
+
+Authentication Feature
+
+Load:
+
+- BRD Analysis
+- Existing Code Analysis
+- React Standards
+- Security Standards
+
+---
+
+Performance Optimization
+
+Load:
+
+- Existing Code Analysis
+- React Standards
+- Performance Standards
+
+---
+
+Unit Testing
+
+Load:
+
+- Existing Code Analysis
+- Unit Testing Instructions
+- Testing Prompts
+
+Do not load unrelated implementation instructions.
+
+---
+
+# Existing Code Analysis
+
+Always analyze only the affected feature.
+
+Avoid scanning the entire application when the request targets a specific module.
+
+Example:
+
+Request:
+
+Implement Profile Page
+
+Search:
+
+- Profile components
+- User services
+- Authentication store
+
+Do not analyze unrelated dashboard or reporting modules.
+
+---
+
+# Development Workflow
+
+Every implementation should follow this workflow.
+
+1. Classify Task
+2. Load Required Context
+3. Analyze Existing Code
+4. Identify Reusable Assets
+5. Create Lightweight Implementation Plan
+6. Implement
+7. Verify
+8. Summarize Changes
+
+Avoid generating unnecessary design documents for small enhancements or bug fixes.
+
+---
+
+# Verification Strategy
+
+Verification should match the task.
+
+Examples:
+
+CSS Change
+
+- Build verification
+
+Component
+
+- Build
+- Accessibility
+
+Feature
+
+- Build
+- Functional verification
+
+Testing
+
+- Execute unit testing workflow
+
+New Project
+
+- Full verification
+
+Do not perform unnecessary verification for small UI updates.
+
+---
+
+# Git Standards
+
+Branch Naming
 
 feature/<story-id>-<short-description>
 
-Commit Messages:
+Examples
 
-Explain why the change exists, not only what changed.
+feature/123-login-page
+
+feature/456-dashboard-filter
+
+Commit Messages
+
+Describe why the change exists instead of only describing what changed.
+
+Good
+
+Add reusable authentication hook to eliminate duplicated login logic.
+
+Avoid
+
+Updated Login.tsx
 
 ---
 
-## Development Workflow
+# General Principles
 
-1. Analyze Inputs
-2. Analyze Existing Code
-3. Identify Reusable Assets
-4. Create Technical Design
-5. Implement
-6. Test
-7. Review
-8. Document
+Always
 
-Never skip analysis before implementation.
+- Reuse existing implementations.
+- Follow feature-based architecture.
+- Keep components small and focused.
+- Prefer composition over duplication.
+- Preserve accessibility.
+- Preserve existing project conventions.
+- Load only the required instruction files.
+
+Never
+
+- Duplicate components.
+- Duplicate services.
+- Duplicate hooks.
+- Invent APIs without evidence.
+- Ignore existing project architecture.
+- Load unrelated instruction files.
+- Skip existing code analysis before implementation.
+
+---
+
+# Instruction Loading
+
+Use the dedicated instruction files only when required.
+
+Analysis
+
+- brd-analysis.instructions.md
+- html-analysis.instructions.md
+- existing-code-analysis.instructions.md
+
+Implementation
+
+- react-standards.instructions.md
+- typescript-standards.instructions.md
+- react-folder-structure.instructions.md
+
+Verification
+
+- performance.instructions.md
+- security.instructions.md
+- unit-testing.instructions.md
+
+Prompts
+
+- component-test-matrix.prompt.md
+- component-unit-testing.prompt.md
+
+Do not load every instruction file for every request.
+
+Only load the files required for the detected task.
