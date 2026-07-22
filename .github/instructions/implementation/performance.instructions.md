@@ -554,31 +554,19 @@ Centralise all HTTP logic in `src/services/apiClient.ts`. Every resource service
 
 ```ts
 // src/services/apiClient.ts
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import axios from "axios";
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...options.headers },
-    ...options,
-  });
-  if (!response.ok) {
-    throw new Error(
-      `${options.method ?? "GET"} ${path} \u2192 ${response.status}`,
-    );
-  }
-  return response.json() as Promise<T>;
-}
+export const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
-export const apiClient = {
-  get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: "POST", body: JSON.stringify(body) }),
-  put: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: "PUT", body: JSON.stringify(body) }),
-  patch: <T>(path: string, body: unknown) =>
-    request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
-  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
-};
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => Promise.reject(error),
+);
 ```
 
 Resource services stay thin — they only define path and types:
@@ -589,12 +577,16 @@ import { apiClient } from "./apiClient";
 import type { Case, CreateCaseDto } from "../types";
 
 export const caseService = {
-  getAll: () => apiClient.get<Case[]>("/cases"),
-  getById: (id: string) => apiClient.get<Case>(`/cases/${id}`),
-  create: (data: CreateCaseDto) => apiClient.post<Case>("/cases", data),
+  getAll: async () => (await apiClient.get<Case[]>("/cases")).data,
+  getById: async (id: string) =>
+    (await apiClient.get<Case>(`/cases/${id}`)).data,
+  create: async (data: CreateCaseDto) =>
+    (await apiClient.post<Case>("/cases", data)).data,
   update: (id: string, data: Partial<Case>) =>
     apiClient.put<Case>(`/cases/${id}`, data),
-  remove: (id: string) => apiClient.delete<void>(`/cases/${id}`),
+  remove: async (id: string) => {
+    await apiClient.delete<void>(`/cases/${id}`);
+  },
 };
 ```
 

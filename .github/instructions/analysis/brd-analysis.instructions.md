@@ -1,36 +1,94 @@
 ---
-description: "Use when reading BRD documents, ADO Stories, BA Documents, or HTML prototypes to plan development work. Covers how to extract requirements and map them to tasks."
+description: >
+  Use when reading BRD documents, ADO Stories, BA Documents, or feature
+  specifications to understand business requirements before implementation.
 ---
 
-# Document Analysis Standards
+# Business Requirement Analysis
 
-## Reading Order
+Use this instruction only when a BRD, ADO Story, BA Document, or feature specification is provided.
 
-1. **BRD / ADO Story** — establishes the business requirement and acceptance criteria.
-2. **BA Document** — provides detailed functional specification and edge cases.
-3. **HTML Prototype** — defines the visual and interaction target.
+Skip this instruction for:
 
-## Extraction Checklist
+- Bug fixes
+- CSS/UI updates
+- Refactoring
+- Unit testing
+- Code reviews
 
-When given any document, extract and confirm:
+---
 
-- [ ] Business objective / user story ("As a... I want... So that...")
-- [ ] Acceptance criteria (numbered list)
-- [ ] UI elements and their behaviour
-- [ ] API endpoints or data dependencies
-- [ ] Validation rules
-- [ ] Edge cases and error states
-- [ ] Accessibility requirements
+## Reading Priority
 
-## Mapping to Code
+1. ADO Story (if available)
+2. BRD
+3. BA Document
+4. Supporting Documents
 
-- Each acceptance criterion → at least one component or function.
-- Each UI section in the prototype → one React component.
-- Each API call in the spec → one service function in `src/services/`.
-- Each validation rule → one validator function in `src/utils/validators.ts`.
+Use higher-priority documents when conflicts exist.
 
-## What to Clarify Before Coding
+---
 
-- Missing acceptance criteria that cannot be inferred from context.
-- Ambiguous data shapes (ask before inventing field names).
-- Authentication / authorisation requirements not covered in the BRD.
+## Extract
+
+Identify only the information required for implementation.
+
+- Business objective
+- User story
+- Acceptance criteria
+- Functional requirements
+- Validation rules
+- User interactions
+- API dependencies
+- Error scenarios
+- Accessibility requirements
+
+Do not infer missing business rules.
+
+---
+
+## Map Requirements
+
+Map extracted requirements to implementation.
+
+- Acceptance Criteria → Components / Features
+- API Requirement → Service
+- Validation Rule → Validator
+- User Action → Component Behaviour
+
+---
+
+## Clarify Before Coding
+
+Ask for clarification when:
+
+- Acceptance criteria are missing.
+- Business rules conflict.
+- Data structures are undefined.
+- Authentication or authorization is unclear.
+- Required APIs are unknown.
+
+Do not invent business requirements.
+
+---
+
+## Output
+
+Summarize:
+
+- Business Objective
+- Acceptance Criteria
+- Functional Requirements
+- Validation Rules
+- API Dependencies
+- Clarifications Required
+
+---
+
+## Token Optimization
+
+Analyze only the feature requested.
+
+Avoid reading unrelated sections of large BRDs.
+
+Stop once sufficient implementation information has been extracted.

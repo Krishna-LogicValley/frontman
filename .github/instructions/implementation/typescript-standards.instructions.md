@@ -5,7 +5,7 @@ applyTo: "**/*.ts,**/*.tsx"
 
 # TypeScript Standards
 
-> Cross-references: [react-standards.instructions.md](react-standards.instructions.md), [security-standards.instructions.md](security-standards.instructions.md), [unit-testing-standards.instructions.md](unit-testing-standards.instructions.md)
+> Cross-references: [react-standards.instructions.md](react-standards.instructions.md), [security-standards.instructions.md](security.instructions.md), [unit-testing-standards.instructions.md](../verification/unit-testing.instructions.md)
 
 ## TypeScript Configuration (tsconfig.json)
 
@@ -84,7 +84,7 @@ import { fetchUsers } from "@services/user.service";
 }
 ```
 
-**Production**: Disable source maps via Vite config (see [security-standards.instructions.md](security-standards.instructions.md)).
+**Production**: Disable source maps via Vite config (see [security-standards.instructions.md](security.instructions.md)).
 
 ## ESLint + TypeScript Integration
 
@@ -396,17 +396,15 @@ type GetUserReturn = ReturnType<typeof getUser>;
 Use the Result pattern for explicit success/failure handling.
 
 ```tsx
+import { apiClient } from "./apiClient";
+
 type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };
 
 // Service function
 async function fetchUser(id: number): Promise<Result<User, string>> {
   try {
-    const response = await fetch(`/api/users/${id}`);
-    if (!response.ok) {
-      return { ok: false, error: "Failed to fetch user" };
-    }
-    const data = await response.json();
-    return { ok: true, value: data };
+    const response = await apiClient.get<User>(`/users/${id}`);
+    return { ok: true, value: response.data };
   } catch (error) {
     return { ok: false, error: "Network error" };
   }
@@ -1054,40 +1052,48 @@ export interface UpdateUserRequest {
 }
 
 // src/services/user.service.ts
-import { User, CreateUserRequest, UpdateUserRequest } from "@types/user.types";
+import axios from "axios";
+import { apiClient } from "./apiClient";
+import type {
+  User,
+  CreateUserRequest,
+  UpdateUserRequest,
+} from "../types/user.types";
+
+function getStatusCode(error: unknown): number {
+  if (axios.isAxiosError(error)) {
+    return error.response?.status ?? 500;
+  }
+  return 500;
+}
 
 export async function fetchUsers(): Promise<User[]> {
-  const response = await fetch("/api/users");
-  if (!response.ok) {
-    throw new ApiError("Failed to fetch users", response.status);
+  try {
+    const response = await apiClient.get<User[]>("/users");
+    return response.data;
+  } catch (error) {
+    throw new ApiError("Failed to fetch users", getStatusCode(error));
   }
-  return response.json();
 }
 
 export async function createUser(data: CreateUserRequest): Promise<User> {
-  const response = await fetch("/api/users", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw new ApiError("Failed to create user", response.status);
+  try {
+    const response = await apiClient.post<User>("/users", data);
+    return response.data;
+  } catch (error) {
+    throw new ApiError("Failed to create user", getStatusCode(error));
   }
-  return response.json();
 }
 
 export async function updateUser(
   id: number,
   data: UpdateUserRequest,
 ): Promise<User> {
-  const response = await fetch(`/api/users/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) {
-    throw new ApiError("Failed to update user", response.status);
+  try {
+    const response = await apiClient.patch<User>(`/users/${id}`, data);
+    return response.data;
+  } catch (error) {
+    throw new ApiError("Failed to update user", getStatusCode(error));
   }
-  return response.json();
 }
 ```

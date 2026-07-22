@@ -138,7 +138,7 @@ Use environment variables for sensitive configuration. They should never appear 
 
 ```tsx
 // ✅ Correct: Use environment variables
-const API_URL = process.env.REACT_APP_API_URL;
+const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 // ❌ Wrong: Hardcoded secrets
 const API_KEY = "sk_live_1234567890";
@@ -163,14 +163,14 @@ npm audit fix
 When making state-changing requests (POST, PUT, DELETE), include CSRF tokens if needed.
 
 ```tsx
-const handleSubmit = async (formData: FormData) => {
-  const response = await fetch("/api/submit", {
-    method: "POST",
+// src/services/formService.ts
+import { apiClient } from "./apiClient";
+
+export const submitForm = async (formData: FormData, csrfToken: string) => {
+  return apiClient.post("/submit", formData, {
     headers: {
-      "X-CSRF-Token": csrfToken, // Include CSRF token
-      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
     },
-    body: JSON.stringify(formData),
   });
 };
 ```
